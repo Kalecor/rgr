@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Big synthetic data (generated on Stage 4)
+data/bigdata/
+
+# MLflow local runs
+mlruns/
+mlartifacts/
+
+# Tests & logs
+.pytest_cache/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

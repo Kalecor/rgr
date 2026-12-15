@@ -1,0 +1,51 @@
+{
+  "dataset": "UCI SECOM",
+  "source_url": "https://archive.ics.uci.edu/dataset/179/secom",
+  "license": "CC BY 4.0",
+  "raw_files": {
+    "secom.data": {
+      "bytes": 5389983,
+      "sha256": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c"
+    },
+    "secom_labels.data": {
+      "bytes": 40638,
+      "sha256": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"
+    }
+  },
+  "shape": {
+    "rows": 1567,
+    "features": 590,
+    "defects": 104,
+    "normal": 1463
+  },
+  "memory_optimization": {
+    "mem_before_bytes": 7427712,
+    "mem_after_bytes": 3718623,
+    "mem_before_mb": 7.0836,
+    "mem_after_mb": 3.5464,
+    "saved_bytes": 3709089,
+    "saved_pct": 49.94,
+    "max_rel_error": 5.9394571517466035e-08,
+    "mean_rel_error": 2.0884567306751148e-08
+  },
+  "split": {
+    "random_seed": 42,
+    "test_size": 0.25,
+    "train_rows": 1175,
+    "test_rows": 392,
+    "train_defects": 78,
+    "test_defects": 26,
+    "train_defect_rate_pct": 6.6383,
+    "test_defect_rate_pct": 6.6327,
+    "train_parquet_bytes": 2136975,
+    "test_parquet_bytes": 978613,
+    "train_sha256": "25468a9651b8beb034cacf23861ce758a5ff5b8165041e5cb6e34a17f0e15cde",
+    "test_sha256": "e105cb3e53a4412a88e843d96b4985b3f61a9f1276f252d11ca352759e923eeb"
+  },
+  "timings_sec": {
+    "load_raw_sec": 0.1165,
+    "optimize_dtypes_sec": 0.0813,
+    "split_and_save_sec": 0.2417,
+    "total_sec": 0.4395
+  }
+}

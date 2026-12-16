@@ -18,17 +18,25 @@
 │   ├── raw/                 # Исходные файлы UCI SECOM (secom.data, secom_labels.data, secom.names)
 │   └── processed/           # Стратифицированные train/test сплиты (Parquet) и split_metadata.json
 ├── notebooks/
-│   └── 01_eda.ipynb         # Разведочный анализ, диагностика пропусков/выбросов, бенчмарк
+│   ├── 01_eda.ipynb         # Разведочный анализ, диагностика пропусков/выбросов, бенчмарк
+│   └── 02_classical_ml.ipynb # Базовые модели, CV-сравнение, GridSearchCV, OOF-порог, test
 ├── src/
 │   ├── config.py            # Пути, RANDOM_SEED=42, критерий успеха, единая палитра графиков
-│   └── data/
-│       ├── prepare.py       # Воспроизводимая загрузка, оптимизация float32, split 75/25
-│       └── eda.py           # EDA, MCAR/MAR/MNAR, VIF, профилирование и бенчмарк параллельности
+│   ├── data/
+│   │   ├── prepare.py       # Воспроизводимая загрузка, оптимизация float32, split 75/25
+│   │   └── eda.py           # EDA, MCAR/MAR/MNAR, VIF, профилирование и бенчмарк параллельности
+│   ├── features/
+│   │   └── transformers.py  # Leak-free трансформеры SecomSensorCleaner и SecomRowAggregator
+│   └── models/
+│       └── train_classical.py # Этап 2: 5-fold CV, абляция, GridSearchCV, OOF-порог, joblib
+├── models/                  # Сериализованные модели и метаданные (classical_best_pipeline.joblib)
 ├── reports/
-│   ├── figures/             # Итоговые графики PNG 300 DPI
-│   └── stage1_metrics.json  # Реальные метрики и тайминги Этапа 1
+│   ├── figures/             # Итоговые графики PNG 300 DPI (fig1_*, fig2_*)
+│   ├── stage1_metrics.json  # Реальные метрики и тайминги Этапа 1
+│   └── stage2_metrics.json  # Метрики CV, тюнинга, OOF-порога и Test Этапа 2
 ├── docs/
-│   └── stage1.md            # Раздел 1 пояснительной записки + шпаргалка к защите КТ-1
+│   ├── stage1.md            # Раздел 1 пояснительной записки + шпаргалка к защите КТ-1
+│   └── stage2.md            # Раздел 2 пояснительной записки + шпаргалка к защите КТ-2
 ├── requirements.txt         # Зафиксированные версии пакетов .venv
 └── README.md
 ```
@@ -55,4 +63,16 @@
 4. Выполнить Jupyter-ноутбук:
    ```powershell
    jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
+   ```
+
+## Этап 2 / КТ-2 (Классическое решение на `scikit-learn`)
+
+1. Запустить обучение, 5-fold CV, `GridSearchCV`, подбор порога на OOF и оценку на тесте:
+   ```powershell
+   python -m src.models.train_classical
+   ```
+
+2. Выполнить Jupyter-ноутбук Этапа 2:
+   ```powershell
+   jupyter nbconvert --to notebook --execute --inplace notebooks/02_classical_ml.ipynb
    ```

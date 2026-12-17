@@ -1,0 +1,62 @@
+{
+  "stage": "KT-3",
+  "random_seed": 42,
+  "best_experiment": "TabularResNet + BCE(pos_weight)",
+  "arch": "resnet",
+  "arch_kwargs": {
+    "hidden_dim": 128,
+    "n_blocks": 2,
+    "dropout": 0.35
+  },
+  "loss": "bce_weighted",
+  "in_features": 401,
+  "n_parameters": 118913,
+  "best_epoch_inner_val": 8,
+  "best_val_pr_auc_inner": 0.2317,
+  "chosen_threshold": 0.3266,
+  "threshold_strategy": "max_f1_to_bound_false_alarms",
+  "pth_path": "E:\\rgr\\models\\dl_best_model.pth",
+  "preproc_path": "E:\\rgr\\models\\dl_preprocessor.joblib",
+  "onnx_path": "E:\\rgr\\models\\dl_best_model.onnx",
+  "onnx_max_abs_diff": 4.172325134277344e-07,
+  "onnx_allclose": true,
+  "test_metrics": {
+    "pr_auc": 0.1439,
+    "roc_auc": 0.6242,
+    "at_chosen_threshold": {
+      "threshold": 0.3266,
+      "precision": 0.175,
+      "recall": 0.2692,
+      "f1": 0.2121,
+      "tn": 333,
+      "fp": 33,
+      "fn": 19,
+      "tp": 7,
+      "flagged_total": 40,
+      "flagged_pct": 10.2
+    },
+    "at_050_threshold": {
+      "threshold": 0.5,
+      "precision": 0.1852,
+      "recall": 0.1923,
+      "f1": 0.1887,
+      "tn": 344,
+      "fp": 22,
+      "fn": 21,
+      "tp": 5,
+      "flagged_total": 27,
+      "flagged_pct": 6.89
+    }
+  },
+  "success_criteria": {
+    "target_pr_auc": 0.25,
+    "target_recall": 0.65,
+    "target_precision": 0.2,
+    "test_pr_auc": 0.1439,
+    "test_recall": 0.2692,
+    "test_precision": 0.175,
+    "meets_pr_auc": false,
+    "meets_recall": false,
+    "meets_precision": false
+  }
+}

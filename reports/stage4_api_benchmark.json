@@ -1,0 +1,42 @@
+{
+  "n_requests": 40,
+  "modes": {
+    "workers_1": {
+      "workers": 1,
+      "wall_sec": 1.3784,
+      "rps": 29.02,
+      "mean_ms": 34.46,
+      "std_ms": 11.92,
+      "p50_ms": 32.24,
+      "p95_ms": 42.36
+    },
+    "workers_4": {
+      "workers": 4,
+      "wall_sec": 2.4346,
+      "rps": 16.43,
+      "mean_ms": 54.03,
+      "std_ms": 16.47,
+      "p50_ms": 51.38,
+      "p95_ms": 71.17
+    },
+    "workers_8": {
+      "workers": 8,
+      "wall_sec": 1.8822,
+      "rps": 21.25,
+      "mean_ms": 103.99,
+      "std_ms": 43.2,
+      "p50_ms": 94.45,
+      "p95_ms": 193.52
+    }
+  },
+  "server_stats": {
+    "total_requests": 125,
+    "total_predictions": 125,
+    "defects_predicted": 22,
+    "defect_rate_pct": 17.6,
+    "avg_latency_ms": 52.244,
+    "error_count": 0,
+    "model_updates_count": 0,
+    "audit_log_path": "E:\\rgr\\logs\\predictions_audit.jsonl"
+  }
+}

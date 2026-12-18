@@ -1,0 +1,13 @@
+{
+  "synthetic_scaling_note": "Dataset is synthetically scaled from UCI SECOM (1567 rows x 300) to validate out-of-core PySpark execution on >1.5 GB data.",
+  "output_path": "E:\\rgr\\data\\bigdata\\secom_scaled.csv",
+  "scale_factor": 300,
+  "base_rows": 1567,
+  "total_rows": 470100,
+  "n_features": 590,
+  "defect_rate_pct": 6.64,
+  "file_size_bytes": 1764833147,
+  "file_size_gb": 1.644,
+  "generation_time_sec": 208.89,
+  "peak_rss_mb": 268.19
+}

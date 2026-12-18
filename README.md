@@ -15,84 +15,108 @@
 ## Структура репозитория
 ```text
 ├── data/
-│   ├── raw/                 # Исходные файлы UCI SECOM (secom.data, secom_labels.data, secom.names)
-│   └── processed/           # Стратифицированные train/test сплиты (Parquet) и split_metadata.json
+│   ├── raw/                     # Исходные файлы UCI SECOM (под контролем DVC -> data/raw.dvc)
+│   ├── processed/               # Стратифицированные train/test сплиты (Parquet) и split_metadata.json
+│   └── bigdata/                 # Синтетический ~1.6 ГБ датасет и партиционированный Parquet (в .gitignore)
 ├── notebooks/
-│   ├── 01_eda.ipynb         # Разведочный анализ, диагностика пропусков/выбросов, бенчмарк
-│   ├── 02_classical_ml.ipynb # Базовые модели, CV-сравнение, GridSearchCV, OOF-порог, test
-│   └── 03_deep_learning.ipynb # PyTorch MLP/ResNet, FocalLoss, сравнение с классикой, ONNX
+│   ├── 01_eda.ipynb             # Этап 1: EDA, пропуски MAR/MNAR, выбросы, VIF, бенчмарк
+│   ├── 02_classical_ml.ipynb    # Этап 2: Baseline, 5-fold CV, GridSearchCV, OOF-порог, Test
+│   ├── 03_deep_learning.ipynb   # Этап 3: PyTorch MLP/ResNet, FocalLoss, сравнение, ONNX
+│   └── 04_pyspark_analysis.ipynb # Этап 4: Out-of-core обработка ~1.6 ГБ на PySpark (driver=512m)
 ├── src/
-│   ├── config.py            # Пути, RANDOM_SEED=42, критерий успеха, единая палитра графиков
+│   ├── config.py                # Пути, RANDOM_SEED=42, критерий успеха, единая палитра графиков
 │   ├── data/
-│   │   ├── prepare.py       # Воспроизводимая загрузка, оптимизация float32, split 75/25
-│   │   └── eda.py           # EDA, MCAR/MAR/MNAR, VIF, профилирование и бенчмарк параллельности
+│   │   ├── prepare.py           # Воспроизводимая загрузка, оптимизация float32, split 75/25
+│   │   └── eda.py               # EDA, MCAR/MAR/MNAR, VIF, профилирование и бенчмарк
 │   ├── features/
-│   │   └── transformers.py  # Leak-free трансформеры SecomSensorCleaner и SecomRowAggregator
+│   │   └── transformers.py      # Leak-free трансформеры SecomSensorCleaner и SecomRowAggregator
 │   ├── models/
-│   │   └── train_classical.py # Этап 2: 5-fold CV, абляция, GridSearchCV, OOF-порог, joblib
-│   └── dl/
-│       ├── dataset.py       # SecomTabularDataset и seed_everything
-│       ├── models.py        # FocalLoss, TabularMLP, TabularResNet
-│       ├── trainer.py       # Trainer с AdamW, ReduceLROnPlateau, EarlyStopping, grad clipping
-│       └── train_dl.py      # Этап 3: 6 экспериментов CV, сравнение с КТ-2, экспорт и бенчмарк ONNX
-├── models/                  # Сериализованные артефакты (.joblib, .pth, .onnx, метаданные)
+│   │   └── train_classical.py   # Этап 2: 5-fold CV, абляция, GridSearchCV, OOF-порог, joblib
+│   ├── dl/
+│   │   ├── dataset.py           # SecomTabularDataset и seed_everything
+│   │   ├── models.py            # FocalLoss, TabularMLP, TabularResNet
+│   │   ├── trainer.py           # Trainer с AdamW, ReduceLROnPlateau, EarlyStopping, grad clipping
+│   │   └── train_dl.py          # Этап 3: 6 экспериментов CV, сравнение с КТ-2, экспорт ONNX
+│   ├── spark_jobs/
+│   │   ├── generate_big_secom.py # Потоковая генерация масштабированного SECOM (~1.6 ГБ CSV)
+│   │   └── secom_spark_job.py   # PySpark job: DataFrame API, Parquet, repartition, cache, MLlib
+│   └── tracking/
+│       ├── verify_dvc.py        # Проверка DVC-версии данных (data/raw.dvc) и git_commit
+│       ├── log_experiments.py   # Логирование 6 запусков в MLflow + Model Registry (Staging)
+│       └── plot_stage4.py       # Генерация графиков Этапа 4 (fig4_1..fig4_3)
+├── service/
+│   ├── app.py                   # FastAPI сервис (lifespan, BackgroundTasks, 7 эндпоинтов)
+│   ├── schemas.py               # Pydantic v2 валидация (590 признаков, запрет Inf/типов)
+│   ├── model_manager.py         # Менеджер моделей (Sklearn / ONNX), бэкапы, горячее обновление
+│   ├── benchmark_api.py         # Бенчмарк latency и RPS (seq vs parallel 4/8)
+│   └── tests/test_api.py        # Автотесты FastAPI на pytest
+├── dags/
+│   └── secom_ml_pipeline.py     # Apache Airflow DAG с BranchPythonOperator и quality gate
+├── tests/
+│   └── test_dag_logic.py        # Unit-тесты ветвлений и quality gate DAG без Docker
+├── docker-compose.yaml          # Локальный стек Apache Airflow 2.10.5 + PostgreSQL
+├── models/                      # Сериализованные артефакты (.joblib, .pth, .onnx, метаданные)
 ├── reports/
-│   ├── figures/             # Итоговые графики PNG 300 DPI (fig1_*, fig2_*, fig3_*)
-│   ├── stage1_metrics.json  # Реальные метрики и тайминги Этапа 1
-│   ├── stage2_metrics.json  # Метрики CV, тюнинга, OOF-порога и Test Этапа 2
-│   └── stage3_metrics.json  # Метрики 6 DL-экспериментов, сравнение с КТ-2 и бенчмарк ONNX
+│   ├── figures/                 # 13 графиков PNG 300 DPI (fig1_* .. fig4_*)
+│   └── stage*_metrics.json      # Реальные метрики всех этапов
 ├── docs/
-│   ├── stage1.md            # Раздел 1 пояснительной записки + шпаргалка к защите КТ-1
-│   ├── stage2.md            # Раздел 2 пояснительной записки + шпаргалка к защите КТ-2
-│   └── stage3.md            # Раздел 3 пояснительной записки + шпаргалка к защите КТ-3
-├── requirements.txt         # Зафиксированные версии пакетов .venv
+│   └── stage1.md .. stage4.md   # Разделы пояснительной записки + шпаргалки к защите
+├── requirements.txt             # Зафиксированные версии пакетов .venv (без apache-airflow)
 └── README.md
 ```
 
-## Быстрый старт (Этап 1 / КТ-1)
+## Быстрый старт и воспроизведение по этапам
 
-1. Создать и активировать виртуальное окружение (Windows PowerShell):
+### Настройка окружения
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Этап 1 (КТ-1): Подготовка данных и EDA
+```powershell
+python -m src.data.prepare
+python -m src.data.eda
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
+```
+
+### Этап 2 (КТ-2): Классическое решение (`scikit-learn`)
+```powershell
+python -m src.models.train_classical
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_classical_ml.ipynb
+```
+
+### Этап 3 (КТ-3): Нейросетевое решение (`PyTorch` + `ONNX`)
+```powershell
+python -m src.dl.train_dl
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_deep_learning.ipynb
+```
+
+### Этап 4 (КТ-4): Промышленное оформление (`DVC` + `PySpark` + `MLflow` + `FastAPI` + `Airflow`)
+1. Проверка DVC-версии данных:
    ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
+   dvc status
+   python -m src.tracking.verify_dvc
    ```
-
-2. Запустить воспроизводимую подготовку данных (загрузка, оптимизация типов, стратифицированный split `75/25` при `RANDOM_SEED=42`):
+2. Out-of-core генерация (~1.6 ГБ CSV) и обработка на PySpark (`spark.driver.memory=512m`):
    ```powershell
-   python -m src.data.prepare
+   python -m src.spark_jobs.generate_big_secom
+   python -m src.spark_jobs.secom_spark_job
+   jupyter nbconvert --to notebook --execute --inplace notebooks/04_pyspark_analysis.ipynb
    ```
-
-3. Запустить полный EDA, профилирование и генерацию графиков `reports/figures/fig1_*.png`:
+3. Учёт экспериментов и Model Registry в MLflow:
    ```powershell
-   python -m src.data.eda
+   python -m src.tracking.log_experiments
+   mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db --port 5000
    ```
-
-4. Выполнить Jupyter-ноутбук:
+4. Сервис предсказаний FastAPI, тесты и бенчмарк:
    ```powershell
-   jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
+   uvicorn service.app:app --host 127.0.0.1 --port 8000
+   pytest service/tests/test_api.py tests/test_dag_logic.py -v
+   python -m service.benchmark_api
    ```
-
-## Этап 2 / КТ-2 (Классическое решение на `scikit-learn`)
-
-1. Запустить обучение, 5-fold CV, `GridSearchCV`, подбор порога на OOF и оценку на тесте:
+5. Оркестрация в Apache Airflow (через Docker):
    ```powershell
-   python -m src.models.train_classical
-   ```
-
-2. Выполнить Jupyter-ноутбук Этапа 2:
-   ```powershell
-   jupyter nbconvert --to notebook --execute --inplace notebooks/02_classical_ml.ipynb
-   ```
-
-## Этап 3 / КТ-3 (Нейросетевое решение на PyTorch + ONNX)
-
-1. Запустить серию экспериментов PyTorch, сравнение с классикой, экспорт в ONNX и бенчмарк задержек:
-   ```powershell
-   python -m src.dl.train_dl
-   ```
-
-2. Выполнить Jupyter-ноутбук Этапа 3:
-   ```powershell
-   jupyter nbconvert --to notebook --execute --inplace notebooks/03_deep_learning.ipynb
+   docker compose up -d
    ```

@@ -15,9 +15,16 @@ __pycache__/
 # Big synthetic data (generated on Stage 4)
 data/bigdata/
 
-# MLflow local runs
+# MLflow local runs & logs
 mlruns/
 mlartifacts/
+logs/
+models/backups/
+models/production_model.joblib*
+
+# DVC temporary cache
+.dvc/tmp/
+.dvc/cache/
 
 # Tests & logs
 .pytest_cache/

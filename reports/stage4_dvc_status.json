@@ -1,0 +1,11 @@
+{
+  "git_commit": "e23aadf",
+  "dvc_file": "E:\\rgr\\data\\raw.dvc",
+  "data_version_md5": "e2bb2a563882b293929873a703755a63.dir",
+  "size_bytes": 5434844,
+  "nfiles": 3,
+  "path": "raw",
+  "dvc_status_exit_code": 0,
+  "dvc_status_output": "Data and pipelines are up to date.",
+  "is_clean": true
+}

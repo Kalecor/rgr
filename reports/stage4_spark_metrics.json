@@ -1,0 +1,83 @@
+{
+  "spark_driver_memory": "512m",
+  "spark_master": "local[4]",
+  "csv_size_bytes": 1764833147,
+  "csv_size_gb": 1.644,
+  "parquet_size_bytes": 101837031,
+  "parquet_size_mb": 97.12,
+  "compression_ratio_vs_csv": 17.33,
+  "parquet_writer_mode": "streaming_pyarrow_partitioned_parquet",
+  "peak_driver_python_rss_mb": 338.7,
+  "csv_etl_sec": 7.22,
+  "parquet_write_sec": 16.08,
+  "monthly_summary": [
+    {
+      "month": "2008-07",
+      "total": 18900,
+      "defects": 4200,
+      "defect_rate_pct": 22.22,
+      "avg_missing_40": 1.317
+    },
+    {
+      "month": "2008-08",
+      "total": 166500,
+      "defects": 15300,
+      "defect_rate_pct": 9.19,
+      "avg_missing_40": 0.996
+    },
+    {
+      "month": "2008-09",
+      "total": 177000,
+      "defects": 5100,
+      "defect_rate_pct": 2.88,
+      "avg_missing_40": 1.569
+    },
+    {
+      "month": "2008-10",
+      "total": 107700,
+      "defects": 6600,
+      "defect_rate_pct": 6.13,
+      "avg_missing_40": 3.123
+    }
+  ],
+  "repartition_benchmark": [
+    {
+      "partitions": 4,
+      "time_sec": 1.197,
+      "rss_mb": 338.68
+    },
+    {
+      "partitions": 8,
+      "time_sec": 0.471,
+      "rss_mb": 338.7
+    },
+    {
+      "partitions": 16,
+      "time_sec": 0.513,
+      "rss_mb": 337.7
+    },
+    {
+      "partitions": 32,
+      "time_sec": 0.659,
+      "rss_mb": 337.7
+    }
+  ],
+  "cache_benchmark": {
+    "uncached_2pass_sec": 0.548,
+    "cache_warmup_pass_sec": 2.432,
+    "cached_hit_pass_sec": 0.182,
+    "speedup_cached_vs_uncached_single": 1.51
+  },
+  "pyspark_mllib_pipeline": {
+    "stages": [
+      "Imputer(median)",
+      "VectorAssembler",
+      "StandardScaler",
+      "LogisticRegression"
+    ],
+    "n_features": 41,
+    "test_pr_auc": 0.2459,
+    "test_roc_auc": 0.789,
+    "train_eval_sec": 18.04
+  }
+}

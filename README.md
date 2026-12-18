@@ -58,9 +58,13 @@
 ├── models/                      # Сериализованные артефакты (.joblib, .pth, .onnx, метаданные)
 ├── reports/
 │   ├── figures/                 # 13 графиков PNG 300 DPI (fig1_* .. fig4_*)
+│   ├── explanatory_note_secom_rgr.docx # Итоговая пояснительная записка (DOCX, 13 рис.)
+│   ├── presentation_secom_rgr.pptx # Презентация к защите (12 слайдов, PPTX)
 │   └── stage*_metrics.json      # Реальные метрики всех этапов
 ├── docs/
-│   └── stage1.md .. stage4.md   # Разделы пояснительной записки + шпаргалки к защите
+│   ├── stage1.md .. stage4.md   # Разделы пояснительной записки + шпаргалки к защите
+│   ├── full_report.md           # Единый Markdown-текст пояснительной записки
+│   └── defense_script.md        # Сценарий 8-минутного доклада и команды демонстрации
 ├── requirements.txt             # Зафиксированные версии пакетов .venv (без apache-airflow)
 └── README.md
 ```
@@ -120,3 +124,14 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_deep_learning.i
    ```powershell
    docker compose up -d
    ```
+
+## Итоговая документация и защита (Неделя 18)
+1. Пересобрать единую пояснительную записку (`DOCX` и `Markdown`):
+   ```powershell
+   python -m src.reporting.build_explanatory_note
+   ```
+2. Пересобрать презентацию к защите (`12` слайдов, `16:9`):
+   ```powershell
+   python -m src.reporting.build_presentation
+   ```
+3. Открыть сценарий доклада и команды живой демонстрации: [docs/defense_script.md](docs/defense_script.md).
